@@ -62,6 +62,14 @@ h1{font-weight:700;font-size:clamp(44px,9vmin,120px);line-height:1.05;margin:.35
 .review .ok{background:#EEF8EE}.review .no{background:#FDEEEE}
 .res-actions{display:flex;gap:2vmin;justify-content:flex-end}
 @media (max-width:700px){#start{flex-direction:column-reverse}.review{grid-template-columns:1fr}.feedback{flex-direction:column;align-items:flex-start}}
+.btn.ghost{background:var(--sky);margin-left:1.2vmin}
+.qr-wrap{position:absolute;inset:0;background:rgba(233,229,223,.96);display:flex;align-items:center;justify-content:center;z-index:10}
+.qr-box{padding:4vmin 5vmin;display:flex;align-items:center;gap:5vmin;max-width:94%}
+.qr-box svg{width:min(52vmin,520px);height:auto;flex-shrink:0;border:4px solid var(--ink);border-radius:14px;background:#fff}
+.qr-box h2{font-weight:700;font-size:clamp(28px,5vmin,64px);margin:0 0 .4em}
+.qr-box p{margin:0 0 1.2em;font-size:clamp(16px,2.4vmin,30px);line-height:1.5;color:var(--muted);word-break:keep-all}
+.qr-url{display:inline-block;font-size:clamp(14px,2vmin,24px);background:#FFFBE8;border:3px solid var(--ink);border-radius:12px;padding:.4em .8em;margin-bottom:1.4em;word-break:break-all}
+@media (max-width:700px){.qr-box{flex-direction:column;text-align:center}.qr-box svg{width:70vw}.btn.ghost{margin:1em 0 0}}
 </style>
 </head>
 <body>
@@ -74,7 +82,7 @@ h1{font-weight:700;font-size:clamp(44px,9vmin,120px);line-height:1.05;margin:.35
 <p class="lead">오늘 배운 AI 이야기, 얼마나 기억하나요?<br>모두 함께 O와 X를 골라 보세요!</p>
 <div class="how"><span>문제 10개</span><span>O 또는 X 누르기</span><span>정답과 해설 확인</span></div>
 <p class="lead" style="font-size:clamp(14px,1.7vmin,20px);margin:-1.4em 0 1.6em">키보드로도 돼요: O · X 키로 고르고, Enter로 다음 문제</p>
-<button class="btn" id="startBtn" type="button">퀴즈 시작!</button>
+<button class="btn" id="startBtn" type="button">퀴즈 시작!</button><button class="btn ghost" id="qrBtn" type="button">QR로 접속하기</button>
 </div>
 <svg viewBox="0 0 300 330" width="38%" style="max-width:420px;flex-shrink:0" role="img" aria-label="손을 흔드는 로봇">
 <g fill="none" stroke="#222" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
@@ -119,6 +127,18 @@ h1{font-weight:700;font-size:clamp(44px,9vmin,120px);line-height:1.05;margin:.35
 <div class="review" id="review"></div>
 <div class="res-actions"><button class="btn" id="againBtn" type="button">다시 하기</button></div>
 </section>
+
+<div class="qr-wrap hidden" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+<div class="card qr-box">
+<svg viewBox="-4 -4 37 37" role="img" aria-label="퀴즈 접속 QR 코드" shape-rendering="crispEdges"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path fill="#222" d="M0 0h7v1h-7zM8 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM11 1h2v1h-2zM16 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM12 2h2v1h-2zM15 2h1v1h-1zM17 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM12 3h3v1h-3zM16 3h3v1h-3zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM17 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h4v1h-4zM16 5h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM11 7h2v1h-2zM19 7h2v1h-2zM0 8h1v1h-1zM2 8h1v1h-1zM6 8h2v1h-2zM10 8h1v1h-1zM14 8h2v1h-2zM20 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM0 9h3v1h-3zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM13 9h1v1h-1zM15 9h3v1h-3zM19 9h1v1h-1zM21 9h3v1h-3zM27 9h2v1h-2zM6 10h4v1h-4zM11 10h2v1h-2zM15 10h1v1h-1zM17 10h4v1h-4zM22 10h2v1h-2zM25 10h2v1h-2zM28 10h1v1h-1zM0 11h3v1h-3zM4 11h1v1h-1zM8 11h2v1h-2zM14 11h3v1h-3zM21 11h1v1h-1zM24 11h2v1h-2zM0 12h1v1h-1zM2 12h2v1h-2zM5 12h6v1h-6zM12 12h3v1h-3zM22 12h2v1h-2zM28 12h1v1h-1zM1 13h2v1h-2zM9 13h1v1h-1zM11 13h2v1h-2zM16 13h1v1h-1zM18 13h3v1h-3zM22 13h2v1h-2zM27 13h2v1h-2zM0 14h1v1h-1zM2 14h5v1h-5zM9 14h1v1h-1zM12 14h6v1h-6zM19 14h1v1h-1zM24 14h1v1h-1zM28 14h1v1h-1zM3 15h1v1h-1zM7 15h1v1h-1zM11 15h2v1h-2zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM0 16h3v1h-3zM4 16h1v1h-1zM6 16h4v1h-4zM11 16h1v1h-1zM13 16h2v1h-2zM19 16h1v1h-1zM22 16h2v1h-2zM28 16h1v1h-1zM1 17h2v1h-2zM5 17h1v1h-1zM7 17h7v1h-7zM15 17h2v1h-2zM19 17h2v1h-2zM22 17h2v1h-2zM26 17h3v1h-3zM0 18h2v1h-2zM5 18h4v1h-4zM10 18h1v1h-1zM15 18h1v1h-1zM18 18h2v1h-2zM22 18h1v1h-1zM24 18h2v1h-2zM28 18h1v1h-1zM4 19h1v1h-1zM8 19h4v1h-4zM13 19h1v1h-1zM15 19h2v1h-2zM20 19h5v1h-5zM0 20h4v1h-4zM5 20h5v1h-5zM11 20h1v1h-1zM13 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM20 20h6v1h-6zM27 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM15 21h3v1h-3zM20 21h1v1h-1zM24 21h3v1h-3zM28 21h1v1h-1zM0 22h7v1h-7zM8 22h3v1h-3zM12 22h4v1h-4zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h3v1h-3zM14 23h3v1h-3zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h2v1h-2zM12 24h3v1h-3zM16 24h1v1h-1zM19 24h7v1h-7zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM10 25h2v1h-2zM14 25h2v1h-2zM17 25h1v1h-1zM19 25h1v1h-1zM24 25h3v1h-3zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h2v1h-2zM13 26h1v1h-1zM15 26h1v1h-1zM17 26h4v1h-4zM24 26h1v1h-1zM27 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h3v1h-3zM15 27h2v1h-2zM18 27h4v1h-4zM23 27h3v1h-3zM0 28h7v1h-7zM8 28h2v1h-2zM11 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM19 28h2v1h-2zM23 28h2v1h-2zM28 28h1v1h-1z"/></svg>
+<div>
+<h2 id="qrTitle">QR로 접속하기</h2>
+<p>휴대폰 카메라로 QR 코드를 찍으면<br>내 휴대폰에서 퀴즈를 풀 수 있어요!</p>
+<span class="qr-url">smijung71-ux.github.io/ox_quiz</span><br>
+<button class="btn" id="qrClose" type="button">닫기</button>
+</div>
+</div>
+</div>
 
 </main>
 
@@ -199,7 +219,14 @@ $("againBtn").onclick = reset;
 $("btnO").onclick = () => choose("O");
 $("btnX").onclick = () => choose("X");
 $("nextBtn").onclick = next;
+let qrReturn = null;
+function openQR() { qrReturn = document.activeElement; $("qrModal").classList.remove("hidden"); $("qrClose").focus(); }
+function closeQR() { $("qrModal").classList.add("hidden"); if (qrReturn) qrReturn.focus(); }
+$("qrBtn").onclick = openQR;
+$("qrClose").onclick = closeQR;
+$("qrModal").onclick = (ev) => { if (ev.target === $("qrModal")) closeQR(); };
 document.addEventListener("keydown", (ev) => {
+  if (!$("qrModal").classList.contains("hidden")) { if (ev.key === "Escape") closeQR(); return; }
   if ($("quiz").classList.contains("hidden")) return;
   const k = ev.key.toLowerCase();
   if (k === "o" || k === "ㅐ") choose("O");
