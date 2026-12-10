@@ -56,9 +56,10 @@ h1{font-weight:700;font-size:clamp(44px,9vmin,120px);line-height:1.05;margin:.35
 .res-head{display:flex;align-items:center;gap:4vmin}
 .big{font-weight:700;font-size:clamp(56px,12vmin,150px);line-height:1}
 .res-head p{margin:.3em 0 0;font-size:clamp(20px,3vmin,36px)}
-.review{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vmin;padding:4px 10px 10px 4px}
+.review{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vmin;padding:4px 10px 10px 4px;align-content:start}
 .review div{border:3px solid var(--ink);border-radius:12px;padding:.7em .9em;font-size:clamp(14px,1.8vmin,21px);line-height:1.4;display:flex;gap:.7em;align-items:flex-start;word-break:keep-all}
 .review b{flex-shrink:0;width:1.9em;height:1.9em;border:3px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.review small{font-size:.92em;color:#8a2f2f}
 .review .ok{background:#EEF8EE}.review .no{background:#FDEEEE}
 .res-actions{display:flex;gap:2vmin;justify-content:flex-end}
 @media (max-width:700px){#start{flex-direction:column-reverse}.review{grid-template-columns:1fr}.feedback{flex-direction:column;align-items:flex-start}}
@@ -79,8 +80,8 @@ h1{font-weight:700;font-size:clamp(44px,9vmin,120px);line-height:1.05;margin:.35
 <div class="left">
 <span class="kicker">AI와 친해지기 · 마무리 퀴즈</span>
 <h1>AI OX 퀴즈</h1>
-<p class="lead">오늘 배운 AI 이야기, 얼마나 기억하나요?<br>모두 함께 O와 X를 골라 보세요!</p>
-<div class="how"><span>문제 10개</span><span>O 또는 X 누르기</span><span>정답과 해설 확인</span></div>
+<p class="lead">오늘 배운 AI 이야기, 얼마나 기억하나요?<br>한 번 틀리면 끝! 10문제를 모두 통과해 보세요!</p>
+<div class="how"><span>문제 10개</span><span>O 또는 X 누르기</span><span>정답과 해설 확인</span><span>틀리면 바로 끝!</span></div>
 <p class="lead" style="font-size:clamp(14px,1.7vmin,20px);margin:-1.4em 0 1.6em">키보드로도 돼요: O · X 키로 고르고, Enter로 다음 문제</p>
 <button class="btn" id="startBtn" type="button">퀴즈 시작!</button><button class="btn ghost" id="qrBtn" type="button">QR로 접속하기</button>
 </div>
@@ -125,7 +126,7 @@ h1{font-weight:700;font-size:clamp(44px,9vmin,120px);line-height:1.05;margin:.35
 <div><span class="kicker" id="badge">데이터 탐정</span><p id="finalMsg"></p></div>
 </div>
 <div class="review" id="review"></div>
-<div class="res-actions"><button class="btn" id="againBtn" type="button">다시 하기</button></div>
+<div class="res-actions"><button class="btn" id="againBtn" type="button">다시 도전</button></div>
 </section>
 
 <div class="qr-wrap hidden" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
@@ -183,16 +184,17 @@ function choose(pick) {
   right.classList.add("right"); wrong.classList.add("dim");
   $("btnO").disabled = true; $("btnX").disabled = true;
   const v = $("verdict");
-  v.textContent = good ? "정답! " + item.a : "아쉬워요! 정답은 " + item.a;
+  v.textContent = good ? "정답! " + item.a : "아쉬워요! 정답은 " + item.a + " · 여기서 끝!";
   v.className = "verdict " + (good ? "good" : "bad");
   $("exp").textContent = item.e;
-  $("nextBtn").textContent = i === QUIZ.length - 1 ? "결과 보기" : "다음 문제";
+  $("nextBtn").textContent = (!good || i === QUIZ.length - 1) ? "결과 보기" : "다음 문제";
   $("feedback").classList.remove("hidden");
   $("nextBtn").focus();
 }
 function next() {
   if (!answered) return;
-  if (i < QUIZ.length - 1) { i++; render(); } else finish();
+  const failed = !picks[picks.length - 1].good;
+  if (!failed && i < QUIZ.length - 1) { i++; render(); } else finish();
 }
 function finish() {
   show("result");
@@ -201,13 +203,18 @@ function finish() {
     : score >= 7 ? ["데이터 탐정", "아주 잘했어요! 틀린 문제만 다시 살펴봐요."]
     : score >= 4 ? ["AI 탐험가", "좋아요! 해설을 보면서 한 번 더 정리해 봐요."]
     : ["AI 새싹", "괜찮아요! AI도 데이터로 배우듯, 우리도 다시 보면 돼요."];
-  $("badge").textContent = badge; $("finalMsg").textContent = msg;
+  const cleared = score === QUIZ.length;
+  $("badge").textContent = badge;
+  $("finalMsg").textContent = cleared ? "10문제 모두 통과! " + msg
+    : picks.length + "번 문제에서 멈췄어요. 해설을 보고 다시 도전해 봐요!";
   $("review").innerHTML = "";
-  QUIZ.forEach((item, k) => {
+  picks.forEach((p, k) => {
+    const item = QUIZ[k];
     const d = document.createElement("div");
     d.className = picks[k].good ? "ok" : "no";
     const b = document.createElement("b"); b.textContent = item.a;
     const t = document.createElement("span"); t.textContent = (k + 1) + ". " + item.q;
+    if (!p.good) { const e = document.createElement("small"); e.textContent = "→ " + item.e; t.append(document.createElement("br"), e); }
     d.append(b, t); $("review").appendChild(d);
   });
   $("againBtn").focus();
